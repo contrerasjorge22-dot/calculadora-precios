@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Precios - Alojamiento</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .calculator-container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .price-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0 20px;
+        }
+        .price-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        .price-value {
+            font-size: 42px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        .price-note {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .info-box {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #666;
+            border-left: 4px solid #667eea;
+        }
+        .info-box h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 16px;
+        }
+        .info-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .info-box li {
+            margin-bottom: 5px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+        .currency {
+            font-size: 20px;
+            vertical-align: super;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>🏠 Calculadora de Alojamiento</h1>
+        <div class="subtitle">Selecciona días y personas para ver el precio</div>
+        
+        <div class="input-group">
+            <label>📅 Número de días:</label>
+            <input type="number" id="days" min="1" max="30" value="1" step="1">
+        </div>
+        
+        <div class="input-group">
+            <label>👥 Número de personas:</label>
+            <select id="people">
+                <option value="1">1 persona</option>
+                <option value="2">2 personas</option>
+                <option value="3">3 personas</option>
+                <option value="4">4 personas</option>
+                <option value="5">5 personas</option>
+                <option value="6">6 personas</option>
+            </select>
+        </div>
+        
+        <div class="price-box">
+            <div class="price-label">Precio Total</div>
+            <div class="price-value">
+                <span class="currency">$</span><span id="price">60,000</span>
+            </div>
+            <div class="price-note" id="price-note">Precio por estancia completa</div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-primary" onclick="calculatePrice()">Calcular</button>
+            <button class="btn-secondary" onclick="resetForm()">Reiniciar</button>
+        </div>
+        
+        <div class="info-box">
+            <h3>📋 Información de precios:</h3>
+            <ul>
+                <li><strong>Días disponibles:</strong> 1 a 30 días</li>
+                <li><strong>Capacidad:</strong> 1 a 6 personas</li>
+                <li><strong>Precio base:</strong> 1 día, 1 persona = $60,000</li>
+                <li><strong>Precio máximo:</strong> 30 días, 6 personas = $1,752,000</li>
+                <li>Los precios incluyen todos los impuestos</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Matriz de precios (filas: días, columnas: personas)
+        const priceMatrix = {
+            1: [60000, 65000, 69000, 73000, 77000, 80000],
+            2: [120000, 130000, 138000, 146000, 154000, 160000],
+            3: [180000, 195000, 207000, 219000, 231000, 240000],
+            4: [240000, 260000, 276000, 292000, 308000, 320000],
+            5: [270000, 292500, 310500, 328500, 346500, 360000],
+            6: [324000, 351000, 372600, 394200, 415800, 432000],
+            7: [357000, 386750, 410550, 434350, 458150, 476000],
+            8: [408000, 448000, 480000, 512000, 544000, 568000],
+            9: [459000, 497250, 527850, 558450, 589050, 612000],
+            10: [480000, 520000, 552000, 584000, 616000, 640000],
+            11: [528000, 572000, 607200, 642400, 677600, 704000],
+            12: [576000, 624000, 662400, 700800, 739200, 768000],
+            13: [624000, 676000, 717600, 759200, 800800, 832000],
+            14: [655200, 709800, 753480, 797160, 840840, 873600],
+            15: [702000, 760500, 807300, 854100, 900900, 936000],
+            16: [748800, 811200, 861120, 911040, 960960, 998400],
+            17: [795600, 861900, 914940, 967980, 1021020, 1060800],
+            18: [842400, 912600, 968760, 1024920, 1081080, 1123200],
+            19: [889200, 963300, 1022580, 1081860, 1141140, 1185600],
+            20: [936000, 1014000, 1076400, 1138800, 1201200, 1248000],
+            21: [945000, 1023750, 1086750, 1218000, 1218000, 1260000],
+            22: [990000, 1072500, 1138500, 1204500, 1270500, 1320000],
+            23: [1035000, 1121250, 1190250, 1259250, 1328250, 1380000],
+            30: [1314000, 1423500, 1511100, 1598700, 1686300, 1752000]
+        };
+
+        function formatPrice(price) {
+            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function calculatePrice() {
+            const days = parseInt(document.getElementById('days').value);
+            const people = parseInt(document.getElementById('people').value);
+            
+            // Validaciones
+            if (days < 1 || days > 30) {
+                alert('Por favor, ingresa un número de días entre 1 y 30');
+                return;
+            }
+            
+            if (people < 1 || people > 6) {
+                alert('Por favor, selecciona un número de personas entre 1 y 6');
+                return;
+            }
+            
+            // Buscar el precio en la matriz
+            let price = null;
+            
+            // Casos especiales para días que no están en la matriz (24-29)
+            if (days >= 24 && days <= 29) {
+                // Interpolar entre día 23 y día 30
+                const price23 = priceMatrix[23][people-1];
+                const price30 = priceMatrix[30][people-1];
+                const diff = price30 - price23;
+                const daysDiff = days - 23;
+                price = Math.round(price23 + (diff / 7) * daysDiff);
+            } 
+            // Días que están directamente en la matriz
+            else if (priceMatrix[days]) {
+                price = priceMatrix[days][people-1];
+            } 
+            else {
+                alert('Lo sentimos, no hay precio disponible para esta combinación');
+                return;
+            }
+            
+            // Actualizar el precio en pantalla
+            document.getElementById('price').textContent = formatPrice(price);
+            
+            // Actualizar nota informativa
+            const note = document.getElementById('price-note');
+            note.textContent = `${days} día${days !== 1 ? 's' : ''} • ${people} persona${people !== 1 ? 's' : ''}`;
+        }
+        
+        function resetForm() {
+            document.getElementById('days').value = 1;
+            document.getElementById('people').value = '1';
+            calculatePrice();
+        }
+        
+        // Calcular precio inicial al cargar la página
+        window.onload = calculatePrice;
+        
+        // Calcular automáticamente al cambiar los valores
+        document.getElementById('days').addEventListener('input', calculatePrice);
+        document.getElementById('people').addEventListener('change', calculatePrice);
+    </script>
+</body>
+</html>
